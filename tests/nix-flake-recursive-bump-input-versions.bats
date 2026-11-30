@@ -136,8 +136,12 @@ HEADS
 
 # --- run-bump-pull-request.sh ------------------------------------------------
 
+PR_PROGRAM_STUB="$TESTS_DIR/stubs/pr-body/create-or-update-pull-request.sh"
+PR_PROGRAM_DIR=.agents/skills/github-hygiene-pull-request-mirrors-commit/scripts
+
 # A bare origin with one commit on master holding flake.lock, and a clone of
-# it as the consumer checkout.
+# it as the consumer checkout, with the stub PR body program where its dev
+# shell would install the real one.
 make_consumer() {
   git init --quiet --bare "$BATS_TEST_TMPDIR/origin.git"
   git clone --quiet "$BATS_TEST_TMPDIR/origin.git" "$BATS_TEST_TMPDIR/consumer" 2>/dev/null
@@ -147,18 +151,22 @@ make_consumer() {
     git add flake.lock
     git commit --quiet -m "Initial lock"
     git push --quiet origin master
+    mkdir -p "$PR_PROGRAM_DIR"
+    cp "$PR_PROGRAM_STUB" "$PR_PROGRAM_DIR/"
   )
   export CONSUMER_REPO="$BATS_TEST_TMPDIR/consumer"
   export BRANCH=bump-foo BASE=master SUBJECT="Bump foo"
-  export BODY=$'First paragraph\nwrapped here.\n\nSecond paragraph.'
+  export BODY=$'First paragraph\nwrapped here.\n\n- foo: one\n- bar: two'
 }
 
-@test "run-bump-pull-request commits, pushes and opens a PR with a reflowed body" {
+@test "run-bump-pull-request commits, pushes and opens the PR through the PR body program" {
   make_consumer
   run --separate-stderr "$BUMP_SCRIPTS/run-bump-pull-request.sh" foo bar
   assert_success
-  # git's own chatter shares stdout; the PR URL is the last line.
+  # git's own chatter shares stdout; the PR URL is the last line, and the
+  # program's own report went to stderr.
   assert_equal "${lines[-1]}" "https://github.com/example/consumer/pull/1"
+  [[ $stderr == *"created https://github.com/example/consumer/pull/1"* ]]
 
   # nix updated only the named inputs, then checked, in that order.
   run grep -E '^nix flake (update|check)' "$STUB_LOG"
@@ -170,25 +178,64 @@ OUT
   # The pushed branch holds one commit on top of master with the subject and
   # the body as given.
   run git -C "$BATS_TEST_TMPDIR/origin.git" log --format=%B -n 1 bump-foo
-  assert_output "$(printf 'Bump foo\n\nFirst paragraph\nwrapped here.\n\nSecond paragraph.')"
+  assert_output "$(printf 'Bump foo\n\nFirst paragraph\nwrapped here.\n\n- foo: one\n- bar: two')"
   run git -C "$BATS_TEST_TMPDIR/origin.git" rev-list --count master..bump-foo
   assert_output 1
 
-  # gh got the base, the title, and the body with each paragraph on one line.
+  # The program ran once the commit was pushed, with the base, the head and
+  # the repository; gh only named the repository and read the URL back.
   run sed -n '/^gh$/,$p' "$STUB_LOG"
   assert_output - <<'OUT'
 gh
-  pr
-  create
+  repo
+  view
+  --json
+  nameWithOwner
+  --jq
+  .nameWithOwner
+create-or-update-pull-request.sh
+  sync
   --base
   master
-  --title
-  Bump foo
-  --body
-  First paragraph wrapped here.
-
-Second paragraph.
+  --head
+  bump-foo
+  --repo
+  example/consumer
+  HEAD: Bump foo
+  pushed: yes
+gh
+  pr
+  view
+  bump-foo
+  --repo
+  example/consumer
+  --json
+  url
+  --jq
+  .url
 OUT
+}
+
+@test "run-bump-pull-request finds the PR body program on PATH" {
+  make_consumer
+  rm -r "$CONSUMER_REPO/.agents"
+  PATH="$TESTS_DIR/stubs/pr-body:$PATH" run "$BUMP_SCRIPTS/run-bump-pull-request.sh" foo
+  assert_success
+  assert_equal "${lines[-1]}" "https://github.com/example/consumer/pull/1"
+  run grep -c '^create-or-update-pull-request.sh$' "$STUB_LOG"
+  assert_output 1
+}
+
+@test "run-bump-pull-request stops before touching git without the PR body program" {
+  make_consumer
+  rm -r "$CONSUMER_REPO/.agents"
+  run "$BUMP_SCRIPTS/run-bump-pull-request.sh" foo
+  assert_failure 1
+  assert_output --partial "Install the github-hygiene-pull-request-mirrors-commit skill"
+  run git -C "$CONSUMER_REPO" branch --list bump-foo
+  assert_output ""
+  run grep -c '^nix flake update' "$STUB_LOG"
+  assert_output 0
 }
 
 @test "run-bump-pull-request refuses nix older than 2.19 before touching git" {

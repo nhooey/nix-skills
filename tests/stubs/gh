@@ -5,6 +5,8 @@
 #   api repos/O/R/commits/REF ... the SHA on the `O/R@REF SHA` line of
 #                                 $GH_HEADS, or a 404 and exit 1
 #   pr create ...                 $GH_PR_URL
+#   pr view ...                   $GH_PR_URL
+#   repo view ...                 $GH_REPO_SLUG (default example/consumer)
 set -euo pipefail
 
 {
@@ -25,7 +27,8 @@ case "$1 ${2-}" in
     exit 1
   fi
   ;;
-"pr create") echo "${GH_PR_URL:-https://github.com/example/consumer/pull/1}" ;;
+"pr create" | "pr view") echo "${GH_PR_URL:-https://github.com/example/consumer/pull/1}" ;;
+"repo view") echo "${GH_REPO_SLUG:-example/consumer}" ;;
 *)
   echo "stub gh: unhandled: $*" >&2
   exit 64

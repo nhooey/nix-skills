@@ -18,7 +18,7 @@ The single-flake conventions this assumes (input pinning, `follows`, `flake-part
 
 ## Helper scripts
 
-The deterministic steps are scripts in this skill's `scripts/` folder. Each takes `--help`. They need `gh`, `jq`, `nix` and `git` on `PATH`; `run-bump-pull-request.sh` also needs Nix 2.19 or later and `awk`.
+The deterministic steps are scripts in this skill's `scripts/` folder. Each takes `--help`. They need `gh`, `jq`, `nix` and `git` on `PATH`; `run-bump-pull-request.sh` also needs Nix 2.19 or later, `awk`, and `create-or-update-pull-request.sh` from `github-hygiene-pull-request-mirrors-commit`, in the consumer checkout's `.agents/skills/` or on `PATH`.
 
 Run them by absolute path, `"${CLAUDE_SKILL_DIR}/scripts/<name>.sh"` (an agent that doesn't substitute that variable uses the skill's installed folder), from the flake repo being bumped, since they read the flake in the working directory. They find each other relative to their own path.
 
@@ -27,7 +27,7 @@ Run them by absolute path, `"${CLAUDE_SKILL_DIR}/scripts/<name>.sh"` (an agent t
 | `list-filtered-inputs.sh`          | Apply a jq predicate to the lock graph; emit TSV `key owner repo rev ref` per matching input                                                                  | 1    |
 | `find-behind-inputs.sh`            | Run the lister and query `gh api .../commits/$ref` under each input's own owner; emit TSV `key owner repo rev head ref` per behind input (`head=UNRESOLVED` when the ref can't be queried) | 2    |
 | `classify-direct-vs-transitive.sh` | Walk `inputs` edges, `follows` arrays included, to list each node's parents (`root` among them means direct)                                                  | 3    |
-| `run-bump-pull-request.sh`         | One bump: fetch, branch, `nix flake update`, `nix flake check`, commit, push, `gh pr create --base "$BASE"`; checks Nix ≥2.19 and that `$BRANCH` is free first | 5    |
+| `run-bump-pull-request.sh`         | One bump: fetch, branch, `nix flake update`, `nix flake check`, commit, push, open the pull request from the commit with `create-or-update-pull-request.sh`; checks Nix ≥2.19, the program and that `$BRANCH` is free first | 5    |
 | `verify-cascade-complete.sh`       | Re-run the behind-input scan after the cascade; exit 0 with `all green`, or 1 with the remaining mismatches (`UNRESOLVED` rows count as behind)                | 8    |
 
 ## On load: decide whether to act
@@ -113,7 +113,7 @@ CONSUMER_REPO=<path> BRANCH=<topic> BASE=<default-branch> \
   "${CLAUDE_SKILL_DIR}/scripts/run-bump-pull-request.sh" <input1> [<input2> ...]
 ```
 
-The script runs `git fetch`, `checkout -b`, `nix flake update`, `nix flake check`, `commit`, `push` and `gh pr create --base "$BASE"`, stopping at the first failure, and prints the pull request's URL. The judgement calls (branch name, base branch, subject, body, which inputs go together) come in as environment variables and arguments.
+The script runs `git fetch`, `checkout -b`, `nix flake update`, `nix flake check`, `commit` and `push`, then opens the pull request with `create-or-update-pull-request.sh sync --base "$BASE" --head "$BRANCH" --repo <owner/repo>`, stopping at the first failure, and prints the pull request's URL. The judgement calls (branch name, base branch, subject, body, which inputs go together) come in as environment variables and arguments.
 
 Before it starts, it checks for Nix 2.19 or later, since older Nix ignores the input names given to `nix flake update` and updates every input. It also stops if `$BRANCH` already exists locally, as it does after a half-finished run: delete it with `git -C "$CONSUMER_REPO" branch -D "$BRANCH"` and run it again.
 
@@ -124,7 +124,8 @@ Wait for green checks and the merge before starting the next pull request in the
 Follow `git-hygiene-commit-message-format` and `github-hygiene-pull-request-mirrors-commit`:
 
 - **Subject:** `Bump <input1>, <input2>, <input3>`, the inputs in alphabetical order.
-- **Body:** one paragraph per input, with a blank line between paragraphs. The script joins the lines of each paragraph for the pull request body with `awk` in paragraph mode (`RS=""`); without the blank lines, every paragraph becomes one block of text. It uses `awk` rather than `fmt -w`, because a dev shell's `fmt` command can shadow coreutils `fmt` and blank the body.
+- **Body:** one paragraph or list item per input, with a blank line between paragraphs.
+  The commit body is the pull request's source: `create-or-update-pull-request.sh` renders the pull request's title and body from the commit, unwrapping paragraphs and keeping lists and headings.
 - **Each paragraph:** `<input>: <pull request number(s)> — <what changed>`, linking to the upstream pull requests that landed in that input.
 
 After amending a bump commit behind an open pull request, re-sync the title and body as `github-hygiene-pull-request-mirrors-commit` says; GitHub doesn't update them itself.
@@ -179,6 +180,6 @@ came from; don't apply it from memory.
 - `nix-flakes`: single-flake conventions this skill builds on, and scaffolding a flake where there is none.
 - `github-workflow-pull-request-watcher`: the Monitor loop that follows each bump pull request's checks, comments and merge.
 - `git-hygiene-commit-message-format`: subject and body format for each bump commit.
-- `github-hygiene-pull-request-mirrors-commit`: a pull request's title and body mirror its commit, re-synced after an amend.
+- `github-hygiene-pull-request-mirrors-commit`: `create-or-update-pull-request.sh`, which opens each bump pull request with its title and body rendered from the commit, and re-syncs them after an amend.
 - `git-workflow-tidy-branches`: deleting the merged bump branches after the cascade.
 - `git-hygiene-push-force-safely`: force-pushing a rebased fork branch before the cascade.
