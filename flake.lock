@@ -11,11 +11,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1794837850,
-        "narHash": "sha256-JjZBi9U7vWsp1dN5xVtqgWrQ48yEZh7/yaS1DZqjcmg=",
+        "lastModified": 1796302723,
+        "narHash": "sha256-Li5wKSvgS5HBoFwdixiAFsTMo2yvxkWDGp17TO8DZ9k=",
         "owner": "nhooey",
         "repo": "agent-skill-flake",
-        "rev": "a08af8384806c2e8b2ef9f95c657163ba250d112",
+        "rev": "d8f1e2d3c39380908bcad909b5a2d6d2de74095d",
         "type": "github"
       },
       "original": {
