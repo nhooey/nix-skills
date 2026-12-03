@@ -61,7 +61,7 @@ Then:
   `"${CLAUDE_SKILL_DIR}/scripts/check-symlinked-parent-path-flakeref.sh"` tests the installed Nix: exit 0 (`still-broken`) means this advice applies, 1 (`fixed`) means this bullet is stale, 2 is inconclusive. Sources and the last check are under [`[symlinked-path]`](#symlinked-path-path-flakerefs-under-a-symlinked-directory).
 
 - **Deduplicate the dependency graph.** Set `inputs.<x>.inputs.nixpkgs.follows = "nixpkgs"` on every secondary input: a smaller closure, and no drift between a dependency's nixpkgs and yours.
-- **Write an input with more than one attribute as a nested attrset.** Group `url`, `inputs.*.follows`, `flake = false` and the rest under one `<name> = { … };` block. A lone `<name>.url = …;` line is fine; repeated dotted paths scatter related facts and drift when one line moves without the others.
+- **Write an input with more than one attribute as a nested attrset:** group `url`, `inputs.*.follows`, `flake = false` and the rest under one `<name> = { … };` block, leaving dotted form for a lone `<name>.url = …;` line; see [Collapse repeated dotted attribute assignments](#collapse-repeated-dotted-attribute-assignments).
 - **Choose a channel deliberately.** Pin the current stable release branch (`nixos-YY.MM`, or its non-NixOS equivalent) for builds that keep working untouched, or the rolling `unstable` branch for recent toolchains. Say which in a comment, so a reader knows whether moving to the next release is a project decision or a routine update.
 - **Order inputs `nixpkgs`, `flake-parts`, `systems`, then alphabetical.** The three foundational inputs lead, in that order, when present; the rest sort alphabetically. The `outputs = { ... }@inputs:` head follows the same order, with `self` first when destructured, since it isn't in `inputs`. Why these lead: `nixpkgs` is the package set every other input `follows`, `flake-parts` is the framework that consumes the rest, and `systems` sets the fanout everything in `perSystem` depends on. Alphabetical order for the rest makes a new input's place mechanical. Keep an existing deliberate grouping (blank-line-separated clusters of related inputs); re-sort only an incidental order.
 
@@ -92,6 +92,35 @@ with pkgs.lib;
 ```
 
 Keep `with` for a tight scope of one or two attributes, such as `meta = with lib.licenses; { ... }`, and consider `inherit` even there.
+
+## Collapse repeated dotted attribute assignments
+
+When setting two or more attributes under the same prefix, collapse them into a single nested attrset instead of repeating the dotted path on every line.
+Keep dotted assignment only for a single leaf attribute, such as `inputs.nixpkgs.follows = "nixpkgs";`.
+
+Before:
+
+```nix
+services.foo.enable = true;
+services.foo.scope = "personal";
+services.foo.skills = [
+  "a"
+  "b"
+];
+```
+
+After:
+
+```nix
+services.foo = {
+  enable = true;
+  scope = "personal";
+  skills = [
+    "a"
+    "b"
+  ];
+};
+```
 
 ## Never inline a file's contents in Nix
 
@@ -219,8 +248,10 @@ imports = [ inputs.treefmt-nix.flakeModule ];
 perSystem = { ... }: {
   treefmt = {
     projectRootFile = "flake.nix";
-    programs.nixfmt.enable = true;
-    programs.shfmt.enable = true;
+    programs = {
+      nixfmt.enable = true;
+      shfmt.enable = true;
+    };
     # add per-language formatters as the project grows
   };
 };
