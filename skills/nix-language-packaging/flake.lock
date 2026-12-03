@@ -1,6 +1,6 @@
 {
   "nodes": {
-    "agent-skill-flake": {
+    "agent-skills-nix": {
       "inputs": {
         "devshell": "devshell",
         "flake-parts": "flake-parts",
@@ -11,23 +11,23 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795035595,
-        "narHash": "sha256-Y9u0Gcs27mDts5Nwju29B3l3v2bm5NUASgXthF9XQtc=",
+        "lastModified": 1796312898,
+        "narHash": "sha256-Q3CjxoUPMiZM5LCYj3jXVMANKtP6DlBTZ5w2MgNSfRA=",
         "owner": "nhooey",
-        "repo": "agent-skill-flake",
-        "rev": "3715545caa18eef623ae070b21a4159f24fb84fc",
+        "repo": "agent-skills-nix",
+        "rev": "7e4bceef5c0190a06ed2f1a9f9ba1a205779c67d",
         "type": "github"
       },
       "original": {
         "owner": "nhooey",
-        "repo": "agent-skill-flake",
+        "repo": "agent-skills-nix",
         "type": "github"
       }
     },
     "devshell": {
       "inputs": {
         "nixpkgs": [
-          "agent-skill-flake",
+          "agent-skills-nix",
           "nixpkgs"
         ]
       },
@@ -48,7 +48,7 @@
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
-          "agent-skill-flake",
+          "agent-skills-nix",
           "nixpkgs"
         ]
       },
@@ -84,7 +84,7 @@
     },
     "root": {
       "inputs": {
-        "agent-skill-flake": "agent-skill-flake",
+        "agent-skills-nix": "agent-skills-nix",
         "nixpkgs": "nixpkgs"
       }
     },
@@ -106,7 +106,7 @@
     "treefmt-nix": {
       "inputs": {
         "nixpkgs": [
-          "agent-skill-flake",
+          "agent-skills-nix",
           "nixpkgs"
         ]
       },

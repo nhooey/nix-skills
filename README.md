@@ -57,7 +57,7 @@ The flake also exposes these apps, each taking the same `--scope` flags:
 | `uninstall` | Removes the named skills and their GC roots. |
 | `reconcile` | Installs or refreshes every skill in the flake and removes managed entries that aren't in it. |
 | `reap` | Removes managed entries whose store paths were garbage-collected, and orphan GC roots. |
-| `purge` | Removes every skill agent-skill-flake installed in the target directory, whichever flake installed it. Takes `--dry-run` and `--yes`. |
+| `purge` | Removes every skill agent-skills-nix installed in the target directory, whichever flake installed it. Takes `--dry-run` and `--yes`. |
 
 Each skill derivation produces `$out/share/claude-skills/<name>/` containing `SKILL.md` (and `references/` / `scripts/` if the skill ships them), so you can also wire skills into a Home Manager module or NixOS configuration without using the installer.
 

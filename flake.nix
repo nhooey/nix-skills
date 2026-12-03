@@ -12,10 +12,10 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # `agent-skill-flake` is the builder library, not a skill — it turns skill
+    # `agent-skills-nix` is the builder library, not a skill — it turns skill
     # directories into installable flakes and aggregates them.
-    agent-skill-flake = {
-      url = "github:nhooey/agent-skill-flake";
+    agent-skills-nix = {
+      url = "github:nhooey/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -24,7 +24,7 @@
     {
       nixpkgs,
       flake-parts,
-      agent-skill-flake,
+      agent-skills-nix,
       ...
     }@inputs:
     let
@@ -33,12 +33,12 @@
       # argument names the aggregate "all" bundle by owner + topic rather than
       # letting it default to the owner-wide `agent-skills-nhooey-all`.  That
       # owner-all is unresolvable — no single repo holds all of nhooey's skills
-      # — and collides across every nhooey repo under skillspkgs / nur-packages'
+      # — and collides across every nhooey repo under agent-skills-nixpkgs / nur-packages'
       # last-write-wins `//` merge; the owner+topic name survives, mirroring
       # git-skills's `agent-skills-nhooey-git-all`.  The aggregate carries the
       # home-manager `isFlakeSkillsEnv` passthru itself, so `default` is
       # directly installable.
-      base = agent-skill-flake.lib.mkAllSkillsFlake {
+      base = agent-skills-nix.lib.mkAllSkillsFlake {
         inherit nixpkgs;
         source = import ./source.nix;
         skillsDir = ./skills;
@@ -52,13 +52,13 @@
         # Bundles numtide/devshell + the motd, install-skills startup, and the
         # standard (ci/dev/maintenance) + skills command lists. The runtime
         # `skills-devshell/` sub-flake is reconciled by the module's startup.
-        inputs.agent-skill-flake.flakeModules.devshellSkills
+        inputs.agent-skills-nix.flakeModules.devshellSkills
         inputs.treefmt-nix.flakeModule
       ];
 
       # The module defaults already target `skills-devshell/` at project scope
       # with reconcile/purge, so only the devShell name differs from stock.
-      agent-skill-flake.devshellSkills.name = "nix-skills";
+      agent-skills-nix.devshellSkills.name = "nix-skills";
 
       # Expose the declarative reconcile one-liner (system -> shell snippet at
       # --scope=project) so downstream consumers can install this pack with
