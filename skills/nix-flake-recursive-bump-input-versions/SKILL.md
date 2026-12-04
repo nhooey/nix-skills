@@ -165,17 +165,13 @@ It exits 0 with `all green` on a clean cascade, and 1 with one line per input st
 
 !`cat "${CLAUDE_SKILL_DIR}/../nix-flake-recursive-bump-input-versions.preferences.md" "${CLAUDE_PROJECT_DIR}/.agents/skills/nix-flake-recursive-bump-input-versions.preferences.md" 2>/dev/null || true`
 
-If your agent doesn't run the line above, read these files yourself if they
-exist: `nix-flake-recursive-bump-input-versions.preferences.md` next to this skill's folder, then
-`.agents/skills/nix-flake-recursive-bump-input-versions.preferences.md` in the project. A project's
-file overrides the user's, and the user's overrides this skill's defaults.
+If your agent doesn't run the line above, read these files yourself if they exist: `nix-flake-recursive-bump-input-versions.preferences.md` next to this skill's folder, then `.agents/skills/nix-flake-recursive-bump-input-versions.preferences.md` in the project.
+A project's file overrides the user's, and the user's overrides this skill's defaults.
 
 ## Related skills
 
-When one of these applies and it's in your skill listing, load it
-without asking. If it isn't in your listing, tell the user which skill is
-missing and ask whether to install it from the same collection this skill
-came from; don't apply it from memory.
+When one of these applies and it's in your skill listing, load it without asking.
+If it isn't in your listing, tell the user which skill is missing and ask whether to install it from the same collection this skill came from; don't apply it from memory.
 
 - `nix-flakes`: single-flake conventions this skill builds on, and scaffolding a flake where there is none.
 - `github-workflow-pull-request-watcher`: the Monitor loop that follows each bump pull request's checks, comments and merge.

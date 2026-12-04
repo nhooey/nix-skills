@@ -58,17 +58,13 @@ Both stay installed, and the other one wins on `PATH`.
 
 !`cat "${CLAUDE_SKILL_DIR}/../nix-java.preferences.md" "${CLAUDE_PROJECT_DIR}/.agents/skills/nix-java.preferences.md" 2>/dev/null || true`
 
-If your agent doesn't run the line above, read these files yourself if they
-exist: `nix-java.preferences.md` next to this skill's folder, then
-`.agents/skills/nix-java.preferences.md` in the project. A project's
-file overrides the user's, and the user's overrides this skill's defaults.
+If your agent doesn't run the line above, read these files yourself if they exist: `nix-java.preferences.md` next to this skill's folder, then `.agents/skills/nix-java.preferences.md` in the project.
+A project's file overrides the user's, and the user's overrides this skill's defaults.
 
 ## Related skills
 
-When one of these applies and it's in your skill listing, load it
-without asking. If it isn't in your listing, tell the user which skill is
-missing and ask whether to install it from the same collection this skill
-came from; don't apply it from memory.
+When one of these applies and it's in your skill listing, load it without asking.
+If it isn't in your listing, tell the user which skill is missing and ask whether to install it from the same collection this skill came from; don't apply it from memory.
 
 - `nix-flakes`: flake conventions this skill builds on, single-source toolchain pinning among them.
 - `nix-clojure`: Clojure and ClojureScript packaging with clj-nix, which takes the pinned JDK through `clojure.override`.
