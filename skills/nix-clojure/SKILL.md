@@ -59,17 +59,13 @@ Ship every tool a contributor needs, so the README has no "install this globally
 
 !`cat "${CLAUDE_SKILL_DIR}/../nix-clojure.preferences.md" "${CLAUDE_PROJECT_DIR}/.agents/skills/nix-clojure.preferences.md" 2>/dev/null || true`
 
-If your agent doesn't run the line above, read these files yourself if they
-exist: `nix-clojure.preferences.md` next to this skill's folder, then
-`.agents/skills/nix-clojure.preferences.md` in the project. A project's
-file overrides the user's, and the user's overrides this skill's defaults.
+If your agent doesn't run the line above, read these files yourself if they exist: `nix-clojure.preferences.md` next to this skill's folder, then `.agents/skills/nix-clojure.preferences.md` in the project.
+A project's file overrides the user's, and the user's overrides this skill's defaults.
 
 ## Related skills
 
-When one of these applies and it's in your skill listing, load it
-without asking. If it isn't in your listing, tell the user which skill is
-missing and ask whether to install it from the same collection this skill
-came from; don't apply it from memory.
+When one of these applies and it's in your skill listing, load it without asking.
+If it isn't in your listing, tell the user which skill is missing and ask whether to install it from the same collection this skill came from; don't apply it from memory.
 
 - `nix-flakes`: flake conventions this skill builds on: input pinning, `flake-parts`, toolchain pinning, dev shell commands, `treefmt`.
 - `nix-java`: JDK pinning across JVM tools, the IDE-stable `nix-jdk` symlink and `lowPrio` for clashing wrappers.
