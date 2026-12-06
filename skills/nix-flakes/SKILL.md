@@ -84,6 +84,9 @@ For IDEs that cache toolchain store paths, symlink the resolved toolchain into t
 ## Dev shell, formatting, and checks
 
 - **Use `numtide/devshell`** rather than `mkShell`.
+- **Keep `devShells.default` free of the repository's own compiled package** (including `pkgs.writeShellApplication` wrappers whose `runtimeInputs` depend on it, or `craneLib.devShell { checks = self.checks.${system}; }`), so `direnv` and `nix develop` stay instant across source edits.
+  Put toolchains and script runtime dependencies in `devshells.default.packages`, invoke repository scripts through `command = ''exec "$PRJ_ROOT/tools/..." "$@"''`, and reserve the Nix-built package for `packages.*`, `apps.*`, and `checks.*`.
+  Verify that `nix-store --query --requisites "$(nix eval --raw .#devShells.<system>.default.drvPath)"` does not list the repository's own package `.drv`.
 - **Every command has a lowercase `category` and a `help` string**, sorted by `(category, name)` with a matching `# <category>` header comment and one blank line between categories.
 - **Never shadow shell keywords or builtins** (`test`, `time`, `cd` — use `tests`); verify candidates with `type -a <name>`.
 - **Ship every contributor tool in the shell** and expose dependency refreshes as commands (`update-deps`, `update-flake`, `update-lockfile`).
