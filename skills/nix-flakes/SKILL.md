@@ -55,6 +55,9 @@ Inventory the current repository's flakes first with `scripts/inventory-flakes.s
 - **Resolve symlinked parent directories before any `path:` flakeref or input.**
   Nix refuses `path:` URLs, `path:` inputs, and `builtins.getFlake "path:..."` when any parent directory is a symlink (notably `/tmp` and `/var` on macOS); pass `pwd -P` or `realpath`.
   Run `scripts/check-symlinked-parent-path-flakeref.sh` to re-verify against the installed Nix (exit 0 `still-broken`, 1 `fixed`, 2 inconclusive).
+- **Use `nix-flake-bump-cascade` for multi-repo or recurring flake-input bumps.**
+  Always run `nix-flake-bump-cascade` (or the repository's configured bump dispatcher) instead of spawning LLM subagents to hand-run `nix flake update`, `nix flake check`, commits, and pull requests.
+  If the bump tool hits a bug or limitation, fix the tool instead of working around it with ad-hoc subagent loops; see [references/recursive-bump.md](references/recursive-bump.md).
 
 ## Structure and style
 

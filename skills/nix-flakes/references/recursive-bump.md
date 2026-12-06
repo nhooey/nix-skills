@@ -2,6 +2,12 @@
 
 Cascade `nix flake update` pull requests leaves-first across a multi-repo tree of flakes you own.
 
+## Use `nix-flake-bump-cascade` first
+
+Always run `nix-flake-bump-cascade` (or the repository's configured bump dispatcher) for multi-repo or recurring flake-input bumps instead of spawning LLM subagents to hand-run `nix flake update`, `nix flake check`, commits, and pull requests.
+If the bump tool hits a bug or limitation, fix the tool instead of working around it with ad-hoc subagent loops.
+Use the helper scripts below only for ad-hoc lock inspection or in environments where `nix-flake-bump-cascade` is unavailable.
+
 ## Helper scripts
 
 All scripts live in `../scripts/` (each supports `--help`, finds sibling scripts relative to itself, and reads the flake in the current working directory).
