@@ -10,7 +10,7 @@ bats_load_library bats-assert
 TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$TESTS_DIR/.." && pwd)"
 NIX_FLAKES_SCRIPTS="$REPO_ROOT/skills/nix-flakes/scripts"
-BUMP_SCRIPTS="$REPO_ROOT/skills/nix-flake-recursive-bump-input-versions/scripts"
+BUMP_SCRIPTS="$REPO_ROOT/skills/nix-flakes/scripts"
 
 common_setup() {
   export HOME="$BATS_TEST_TMPDIR/home"

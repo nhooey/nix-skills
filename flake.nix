@@ -51,6 +51,10 @@
         source = import ./source.nix;
         skillsDir = ./skills;
         name = "agent-skills-nhooey-nix-all";
+        extraDirs = [
+          "harness"
+          "model-tiers"
+        ];
       };
 
     in
