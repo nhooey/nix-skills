@@ -59,17 +59,13 @@ The flake also exposes these apps, each taking the same `--scope` flags:
 | `reap` | Removes managed entries whose store paths were garbage-collected, and orphan GC roots. |
 | `purge` | Removes every skill agent-skills-nix installed in the target directory, whichever flake installed it. Takes `--dry-run` and `--yes`. |
 
-Each skill derivation produces `$out/share/claude-skills/<name>/` containing `SKILL.md` (and `references/` / `scripts/` if the skill ships them), so you can also wire skills into a Home Manager module or NixOS configuration without using the installer.
+Each skill derivation produces `$out/share/claude-skills/<name>/` containing `SKILL.md` (and `references/`, `scripts/`, `harness/`, or `model-tiers/` when present), so you can also wire skills into a Home Manager module or NixOS configuration without using the installer.
 
 ## Skills in this repo
 
 | Name | Description | Link |
 | --- | --- | --- |
-| nix-flakes | Generic, language-agnostic Nix flake conventions and structure. | [skills/nix-flakes](skills/nix-flakes) |
-| nix-flake-recursive-bump-input-versions | Recursively bump owned flake inputs across a multi-repo lock tree, cascading PRs leaves-first. | [skills/nix-flake-recursive-bump-input-versions](skills/nix-flake-recursive-bump-input-versions) |
-| nix-clojure | Clojure / ClojureScript packaging in Nix flakes via clj-nix. | [skills/nix-clojure](skills/nix-clojure) |
-| nix-java | JVM-specific patterns in Nix flakes (IDE-stable JDK symlink, override patterns). | [skills/nix-java](skills/nix-java) |
-| nix-language-packaging | Choosing a `*2nix` library to package a project's dependencies, per language, with the user. | [skills/nix-language-packaging](skills/nix-language-packaging) |
+| nix-flakes | Nix flake conventions (`flake-parts`, `follows`, `numtide/devshell`, `treefmt-nix`), `*2nix` language packaging guidance, JVM/Clojure patterns, and multi-repo recursive input-bump workflows. | [skills/nix-flakes](skills/nix-flakes) |
 
 ## Adding a new skill
 
@@ -86,9 +82,11 @@ Each skill lives in its own folder under `skills/`, named with `lowercase-with-h
 ```
 skills/
 └── my-skill/
-    ├── SKILL.md          # required — frontmatter + instructions
-    ├── references/       # optional — long-form docs
-    └── scripts/          # optional — executable helpers
+    ├── SKILL.md          # required — frontmatter + core instructions
+    ├── references/       # optional — topic reference docs
+    ├── scripts/          # optional — executable helpers
+    ├── harness/          # optional — vendor-specific notes
+    └── model-tiers/            # optional — smaller-model worked examples
 ```
 
 The frontmatter requires two fields:

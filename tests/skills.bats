@@ -30,6 +30,19 @@ frontmatter_name() {
   ((count > 0))
 }
 
+@test "every skill's SKILL.md frontmatter description is a terse single physical YAML line" {
+  local skill_md desc words
+  for skill_md in "$REPO_ROOT"/skills/*/SKILL.md; do
+    desc="$(yq --front-matter=extract '.description // ""' "$skill_md")"
+    assert [ -n "$desc" ]
+    # Zero embedded newlines in parsed value and single physical line in frontmatter.
+    assert [ "$(printf '%s\n' "$desc" | wc -l | tr -d ' ')" -eq 1 ]
+    assert [ "${#desc}" -le 150 ]
+    words="$(printf '%s' "$desc" | wc -w | tr -d ' ')"
+    assert [ "$words" -le 20 ]
+  done
+}
+
 @test "every bundled script answers --help with its usage and exit 0" {
   local script
   for script in "$REPO_ROOT"/skills/*/scripts/*.sh; do

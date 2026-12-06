@@ -1,5 +1,5 @@
 {
-  description = "nix-flakes: Claude Code skill for generic Nix flake conventions";
+  description = "nix-flakes: Agent skill for Nix flake conventions, *2nix language packaging, JVM/Clojure patterns, and recursive input version bumps";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -16,5 +16,9 @@
       source = import ../../source.nix;
       skillName = "nix-flakes";
       src = ./.;
+      extraDirs = [
+        "harness"
+        "model-tiers"
+      ];
     };
 }
