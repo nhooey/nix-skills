@@ -75,6 +75,8 @@ Inventory the current repository's flakes first with `scripts/inventory-flakes.s
 - **Preserve Nix string context for runtime paths.**
   Coerce path values with `"${path}"` (or `pkgs.writeText` / `builtins.path`), never `toString path`, when embedding them into launchd/systemd units, wrappers, or generated configs, because `toString` strips Nix string context and causes Nix to drop the path from the closure.
   Verify path-typed module options with `builtins.hasContext` in module tests.
+- **Use `recursive = true` on Home Manager directories selected by macOS GUI apps or Chromium.**
+  `xdg.dataFile.<dir>.source` and `home.file.<dir>.source` default to a single directory symlink into `/nix/store`, which macOS's `NSOpenPanel` and Chromium dereference to an immutable store path that breaks across switches; setting `recursive = true` creates a real directory of per-file symlinks so the selected path stays stable across upgrades.
 
 ## Toolchain pinning
 
