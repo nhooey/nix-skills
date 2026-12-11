@@ -154,6 +154,32 @@ git grep -nE 'stdenv\.is[A-Za-z0-9_]+'
 nix eval --option abort-on-warn true --show-trace .#default
 ```
 
+## Preserve string context for runtime paths
+
+Avoid `toString` on path values in service units, wrappers, or generated configs, because it strips Nix string context and drops the referenced store path from the closure:
+
+```nix
+# Bad: strips string context, so Nix omits cfg.configFile from the closure
+launchd.agents.example.serviceConfig.ProgramArguments = [
+  "${pkgs.example}/bin/example"
+  "--config"
+  (toString cfg.configFile)
+];
+
+# Good: string interpolation preserves string context and keeps cfg.configFile in the closure
+launchd.agents.example.serviceConfig.ProgramArguments = [
+  "${pkgs.example}/bin/example"
+  "--config"
+  "${cfg.configFile}"
+];
+```
+
+Verify path-typed module options preserve string context in module tests:
+
+```nix
+assert builtins.hasContext (builtins.elemAt eval.config.launchd.agents.example.serviceConfig.ProgramArguments 2);
+```
+
 ## Symlinked parent directories on `path:` flakerefs
 
 Hand Nix the physical path when evaluating a `path:` flakeref or input inside `/tmp` or `/var` on macOS:

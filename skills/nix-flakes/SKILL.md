@@ -1,6 +1,6 @@
 ---
 name: nix-flakes
-description: Load when writing, reviewing, or debugging Nix flakes, packaging JVM/Clojure or *2nix builds, or bumping inputs across repos.
+description: Load when writing or debugging Nix flakes, NixOS/nix-darwin/Home Manager modules, closures/string context, *2nix/JVM/Clojure builds, or input bumps.
 allowed-tools:
   - 'Bash(gh api *)'
 ---
@@ -20,7 +20,7 @@ Load the matching reference before acting on a specialised topic:
 | JVM and Java | [references/java.md](references/java.md) | Pinning a JDK across JVM tools, IDE-stable `nix-jdk` symlink, clashing wrappers |
 | Clojure and ClojureScript | [references/clojure.md](references/clojure.md) | Packaging with `clj-nix`, `deps-lock.json`, shadow-cljs `node_modules` |
 | Recursive input bumps | [references/recursive-bump.md](references/recursive-bump.md) | Cascading `nix flake update` pull requests across a multi-repo lock tree |
-| Worked Nix examples | [model-tiers/standard.md](model-tiers/standard.md) | Full skeleton, attribute-collapse, toolchain-pin, devshell, and symlink-workaround snippets |
+| Worked Nix examples | [model-tiers/standard.md](model-tiers/standard.md) | Full skeleton, attribute-collapse, toolchain-pin, devshell, string-context, and symlink-workaround snippets |
 | Claude Code specifics | [harness/claude-code.md](harness/claude-code.md) | `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}`, `!` preferences injection, `Monitor` |
 
 ## On load: create or update
@@ -72,6 +72,9 @@ Inventory the current repository's flakes first with `scripts/inventory-flakes.s
 - **Use `stdenv.hostPlatform.is*`, never `stdenv.is*`.**
   Replace all deprecated `stdenv.isDarwin`/`isLinux`/`isAarch64`/etc. checks with `stdenv.hostPlatform.is*` (`stdenv.system` is not deprecated).
   Trace warnings from inputs with `nix eval --option abort-on-warn true --show-trace .#<attr>`.
+- **Preserve Nix string context for runtime paths.**
+  Coerce path values with `"${path}"` (or `pkgs.writeText` / `builtins.path`), never `toString path`, when embedding them into launchd/systemd units, wrappers, or generated configs, because `toString` strips Nix string context and causes Nix to drop the path from the closure.
+  Verify path-typed module options with `builtins.hasContext` in module tests.
 
 ## Toolchain pinning
 
