@@ -47,6 +47,7 @@ Inventory the current repository's flakes first with `scripts/inventory-flakes.s
 - **Order inputs `nixpkgs`, `flake-parts`, `systems`, then alphabetical.**
   Match the same order in `outputs = { self, nixpkgs, flake-parts, ... }@inputs:` (with `self` first when destructured).
   Keep an existing deliberate blank-line-separated grouping; re-sort only incidental order.
+- **Prefix `dev/flake.nix` partition inputs** (`dev-nixpkgs`, `dev-flake-parts`, `dev-systems`) so `inputs // config.extraInputs` never silently shadows root `inputs.*`.
 - **Choose a channel deliberately** (`nixos-YY.MM` for stability or `nixos-unstable` for recent toolchains) and state why in a comment.
 - **Avoid relative `path:./subdir` sub-flake inputs in flakes consumed by other flakes.**
   Relative `path:` inputs fail when locked through an intermediate flake ([NixOS/nix#14762](https://github.com/NixOS/nix/issues/14762)) and under sandboxed builders.
