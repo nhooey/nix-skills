@@ -69,7 +69,7 @@ Usage:
 
 Runs \`nix flake update\` in skills/NAME/ for each NAME, or in every skill
 directory with a tracked flake.nix when no NAME is given. The top-level flake
-is \`update-flake\`'s, and skills-devshell/ is \`update-skills-devshell\`'s.
+is \`update-flake\`'s.
 EOF
 }
 

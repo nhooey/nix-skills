@@ -4,7 +4,7 @@
 /skills/*/result
 /skills/*/result-*
 
-# Project-scope skill installs from `nix develop`'s startup hooks; the
+# Project-scope skill installs reconciled from `.agents/skills.yaml`; the
 # skills' preferences files beside them are the project's own.
 /.agents/skills/*
 !/.agents/skills/*.preferences.md
