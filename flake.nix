@@ -3,19 +3,19 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default";
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    treefmt-nix = {
-      url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    systems.url = "github:nix-systems/default";
     # `agent-skills-nix` is the builder library, not a skill — it turns skill
     # directories into installable flakes and aggregates them.
     agent-skills-nix = {
       url = "github:nhooey/agent-skills-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    devshell = {
+      url = "github:numtide/devshell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     document-skills = {
@@ -25,6 +25,10 @@
         treefmt-nix.follows = "treefmt-nix";
         agent-skills-nix.follows = "agent-skills-nix";
       };
+    };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -61,16 +65,9 @@
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
       imports = [
-        # Bundles numtide/devshell + the motd, install-skills startup, and the
-        # standard (ci/dev/maintenance) + skills command lists. The runtime
-        # `skills-devshell/` sub-flake is reconciled by the module's startup.
-        inputs.agent-skills-nix.flakeModules.devshellSkills
+        inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
       ];
-
-      # The module defaults already target `skills-devshell/` at project scope
-      # with reconcile/purge, so only the devShell name differs from stock.
-      agent-skills-nix.devshellSkills.name = "nix-skills";
 
       # Expose the declarative reconcile one-liner (system -> shell snippet at
       # --scope=project) so downstream consumers can install this pack with
@@ -168,16 +165,43 @@
 
           apps = base.apps.${system};
 
-          # The devShell's motd, install-skills startup and standard + skills
-          # commands come from the imported devshellSkills module; this list
-          # concatenates onto its menu.
-          devshells.default.commands = [
-            {
-              category = "dev";
-              package = nix-skills-tool;
-              help = "Run the bats suite, scaffold a skill, or update the per-skill flake locks";
-            }
-          ];
+          devshells.default = {
+            devshell = {
+              name = "nix-skills";
+              motd = "Entered the nix-skills dev shell. Run `menu` to list commands.";
+              startup.skills-nudge.text = builtins.readFile ./nix/skills-nudge.sh;
+            };
+            commands = [
+              # ci
+              {
+                category = "ci";
+                name = "check";
+                command = "nix flake check";
+                help = "Run all flake checks (bats, no-inline-nix-files, formatting)";
+              }
+
+              # dev
+              {
+                category = "dev";
+                name = "fmt";
+                command = "nix fmt";
+                help = "Format all repository files with treefmt";
+              }
+              {
+                category = "dev";
+                package = nix-skills-tool;
+                help = "Run the bats suite, scaffold a skill, or update the per-skill flake locks";
+              }
+
+              # maintenance
+              {
+                category = "maintenance";
+                name = "update-flake";
+                command = "nix flake update";
+                help = "Update the root flake.lock";
+              }
+            ];
+          };
 
           treefmt = {
             projectRootFile = "flake.nix";
