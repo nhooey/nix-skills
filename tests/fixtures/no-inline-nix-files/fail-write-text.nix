@@ -1,0 +1,8 @@
+{ pkgs }:
+pkgs.writeText "config.json" ''
+  {
+    "alpha": 1,
+    "beta": 2,
+    "gamma": 3
+  }
+''

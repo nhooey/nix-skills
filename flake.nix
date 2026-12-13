@@ -78,6 +78,10 @@
       # apps.reconcile.program and appending the scope flag.
       flake.reconcileScript = base.reconcileScript;
 
+      # Reusable flake check helper that rejects multi-line inline files in
+      # Nix expressions.
+      flake.lib.mkNoInlineNixFilesCheck = import ./lib/mk-no-inline-nix-files-check.nix;
+
       perSystem =
         { pkgs, system, ... }:
         let
@@ -134,6 +138,31 @@
 
           # Builds the tool, which runs shellcheck over bin/nix-skills.
           checks.nix-skills-tool = nix-skills-tool;
+
+          # Rejects multi-line inline files in Nix expressions across this repo.
+          checks.no-inline-nix-files = import ./lib/mk-no-inline-nix-files-check.nix {
+            inherit pkgs;
+            src = ./.;
+          };
+
+          # Unit tests for lib/no-inline-nix-files.py against standalone fixtures.
+          checks.no-inline-nix-files-tests =
+            pkgs.runCommand "nix-skills-no-inline-nix-files-tests"
+              {
+                src = pkgs.lib.fileset.toSource {
+                  root = ./.;
+                  fileset = pkgs.lib.fileset.unions [
+                    ./lib
+                    ./tests/fixtures/no-inline-nix-files
+                    ./tests/test_no_inline_nix_files.py
+                  ];
+                };
+                nativeBuildInputs = [ pkgs.python3 ];
+              }
+              ''
+                python3 -m unittest discover -s "$src/tests" -p "test_*.py" -v
+                touch "$out"
+              '';
 
           apps = base.apps.${system};
 
