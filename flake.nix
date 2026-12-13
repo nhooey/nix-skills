@@ -99,6 +99,7 @@
               pkgs.gawk
               pkgs.git
               pkgs.jq
+              pkgs.parallel
               pkgs.yq-go
             ];
             text = builtins.readFile ./bin/nix-skills;
@@ -125,6 +126,7 @@
                   pkgs.gawk
                   pkgs.git
                   pkgs.jq
+                  pkgs.parallel
                   pkgs.yq-go
                 ];
               }
@@ -132,7 +134,7 @@
                 cp -r "$src" source
                 chmod -R u+w source
                 patchShebangs source
-                bats --print-output-on-failure source/tests
+                bats --print-output-on-failure --timing --jobs "''${NIX_BUILD_CORES:-4}" source/tests
                 touch "$out"
               '';
 
