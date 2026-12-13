@@ -20,6 +20,7 @@ Load the matching reference before acting on a specialised topic:
 | JVM and Java | [references/java.md](references/java.md) | Pinning a JDK across JVM tools, IDE-stable `nix-jdk` symlink, clashing wrappers |
 | Clojure and ClojureScript | [references/clojure.md](references/clojure.md) | Packaging with `clj-nix`, `deps-lock.json`, shadow-cljs `node_modules` |
 | Recursive input bumps | [references/recursive-bump.md](references/recursive-bump.md) | Cascading `nix flake update` pull requests across a multi-repo lock tree |
+| Profiling flake checks | [references/check-profiling.md](references/check-profiling.md) | Measuring eval, derivation, and per-test check latency without polluting `$out` |
 | Worked Nix examples | [model-tiers/standard.md](model-tiers/standard.md) | Full skeleton, attribute-collapse, toolchain-pin, devshell, string-context, and symlink-workaround snippets |
 | Claude Code specifics | [harness/claude-code.md](harness/claude-code.md) | `${CLAUDE_SKILL_DIR}`, `${CLAUDE_PROJECT_DIR}`, `!` preferences injection, `Monitor` |
 
@@ -104,6 +105,8 @@ For IDEs that cache toolchain store paths, symlink the resolved toolchain into t
 - **Guard commands that relink developer state** (such as `./node_modules`): remove only if `readlink -f` starts with `builtins.storeDir` (passed via `runtimeEnv`).
 - **Format with `numtide/treefmt-nix`** (sets `formatter.${system}` for `nix fmt`) instead of hand-rolled formatter loops.
 - **Wire formatters, linters, and tests into `checks.${system}`** so `nix flake check` is the single CI entry point.
+- **Keep check `$out` deterministic — never write timings, timestamps, or `junit.xml` into `$out`.**
+  Writing wall-clock data into `$out` breaks reproducibility (`nix build --check`) and content-addressed deduplication, and leaves `$out` unpopulated on test failure; emit per-test timings to stdout (read via `nix log`) or write local JUnit reports to `/tmp`, and see [references/check-profiling.md](references/check-profiling.md) for the three-layer profiling workflow.
 - **Enumerate repo files with `git ls-files -z`, not `find`**, matching what Nix flakes see and staying null-safe (use `find` only when deliberately acting on untracked/ignored artifacts, with a comment).
 
 ## Preferences
