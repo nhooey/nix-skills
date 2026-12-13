@@ -98,7 +98,6 @@
         devshell = {
           name = "nix-skills";
           motd = "Entered the nix-skills dev shell. Run `menu` to list commands.";
-          startup.skills-nudge.text = builtins.readFile ../nix/skills-nudge.sh;
         };
         commands = [
           # ci
