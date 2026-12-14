@@ -1,3 +1,2 @@
 # Reconcile project AI skills: nix run github:nhooey/agent-skills-nix#reconcile
-catalog: github:nhooey/agent-skills-nixpkgs
 family: skill-collections
