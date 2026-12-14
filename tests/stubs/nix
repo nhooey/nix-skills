@@ -2,9 +2,7 @@
 # Stub nix for the bats suite. Logs each call to $STUB_LOG and answers the
 # subcommands the skills' scripts use:
 #   --version          "nix (Nix) $NIX_VERSION" (default 2.24.0)
-#   flake metadata     cat $NIX_METADATA_JSON
 #   flake update ARGS  appends a line to ./flake.lock, so there is a change
-#   flake check        exits $NIX_FLAKE_CHECK_EXIT (default 0)
 #   eval ... path:P#a  $NIX_EVAL_LINK for a P under /link/, else
 #                      $NIX_EVAL_PHYSICAL: `ok`, `symlink` or `other`
 set -euo pipefail
@@ -41,9 +39,7 @@ eval_result() {
 
 case "${args[0]-} ${args[1]-}" in
 "--version "*) echo "nix (Nix) ${NIX_VERSION:-2.24.0}" ;;
-"flake metadata") cat "$NIX_METADATA_JSON" ;;
 "flake update") echo "updated ${args[*]:2}" >>flake.lock ;;
-"flake check") exit "${NIX_FLAKE_CHECK_EXIT:-0}" ;;
 "eval "*)
   ref="${args[${#args[@]} - 1]}"
   if [[ $ref == */link/* ]]; then

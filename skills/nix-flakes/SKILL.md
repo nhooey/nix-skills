@@ -26,7 +26,7 @@ Load the matching reference before acting on a specialised topic:
 
 ## On load: create or update
 
-Inventory the current repository's flakes first with `scripts/inventory-flakes.sh` (emits `<path>\t<tracked|untracked>` per `flake.nix`, exits 1 if none):
+Inventory the current repository's flakes first with `git ls-files -co --exclude-standard 'flake.nix' '**/flake.nix'` (tracked and untracked, excluding gitignored):
 
 - **No flakes: create one without asking.**
   Detect languages with `scripts/detect-project-language.sh` (emits one slug per line such as `rust`, `node-pnpm`, `python-poetry`, `clojure`, `java-gradle`).
@@ -119,4 +119,4 @@ A project's file overrides the user's, and the user's overrides this skill's def
 Load these external skills when their workflow applies (if missing from your skill listing, tell the user and ask whether to install them):
 
 - `git-hygiene-and-workflows`: bump commit message format, safe force-pushing of rebased fork branches, and tidying merged bump branches after a cascade.
-- `github-pull-requests`: `create-or-update-pull-request.sh` (used by `scripts/run-bump-pull-request.sh`) and watching check runs, comments, and merges during a bump cascade.
+- `github-pull-requests`: opening and syncing commit-mirrored pull requests (`git-marshal sync`) and watching check runs, comments, and merges during a bump cascade.

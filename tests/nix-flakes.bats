@@ -140,30 +140,6 @@ OUT
   assert_output ""
 }
 
-# --- inventory-flakes.sh -----------------------------------------------------
-
-@test "inventory lists tracked then untracked flakes, skipping ignored ones" {
-  scratch_repo inventory
-  echo '/ignored/' >.gitignore
-  touch_files flake.nix sub/dir/flake.nix
-  git add .gitignore flake.nix sub/dir/flake.nix
-  touch_files new/flake.nix ignored/flake.nix
-  run "$NIX_FLAKES_SCRIPTS/inventory-flakes.sh"
-  assert_success
-  assert_output "$(printf '%s\t%s\n' \
-    flake.nix tracked \
-    sub/dir/flake.nix tracked \
-    new/flake.nix untracked)"
-}
-
-@test "inventory exits 1 with no output in a repository without flakes" {
-  scratch_repo no-flakes
-  touch_files README.md
-  run "$NIX_FLAKES_SCRIPTS/inventory-flakes.sh"
-  assert_failure 1
-  assert_output ""
-}
-
 # --- check-symlinked-parent-path-flakeref.sh ---------------------------------
 # The stub nix answers for the physical path and the symlinked path
 # separately, so each outcome the script can report is reachable offline.

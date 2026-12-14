@@ -1,6 +1,6 @@
 # Shared setup for the bats suite: a scratch HOME, a fixed git identity, and
-# the stub `nix` and `gh` from tests/stubs first on PATH, so the scripts run
-# offline and every call they make is logged to $STUB_LOG.
+# the stub `nix` from tests/stubs first on PATH, so the scripts run offline
+# and every call they make is logged to $STUB_LOG.
 
 bats_require_minimum_version 1.5.0
 
@@ -10,7 +10,6 @@ bats_load_library bats-assert
 TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$TESTS_DIR/.." && pwd)"
 NIX_FLAKES_SCRIPTS="$REPO_ROOT/skills/nix-flakes/scripts"
-BUMP_SCRIPTS="$REPO_ROOT/skills/nix-flakes/scripts"
 
 common_setup() {
   export HOME="$BATS_TEST_TMPDIR/home"
@@ -25,7 +24,6 @@ common_setup() {
 
   export STUB_LOG="$BATS_TEST_TMPDIR/stub.log"
   : >"$STUB_LOG"
-  export NIX_METADATA_JSON="$TESTS_DIR/fixtures/flake-metadata.json"
   export PATH="$TESTS_DIR/stubs:$PATH"
 }
 
