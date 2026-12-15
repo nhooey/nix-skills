@@ -10,5 +10,5 @@ Each skill directory is also a flake of its own.
 - `nix-skills test`: runs the bats suite directly, quicker than `nix flake check` while iterating; extra arguments go to bats.
 - `nix-skills new-skill NAME DESCRIPTION`: scaffolds `skills/NAME/` (`SKILL.md`, `flake.nix`) and its README row.
 - `nix-skills update-skill-locks [NAME...]`: updates the per-skill flakes' locks; `update-flake` covers the top-level lock.
-- `tests/`: one `.bats` file per skill's scripts, `nix-skills-tool.bats` for `bin/nix-skills`, plus `skills.bats` for repository-wide rules. Stub `nix` and `gh` in `tests/stubs/` stand in for the real ones, so the suite runs offline in the build sandbox.
+- `tests/`: one `.bats` file per skill's scripts, `nix-skills-tool.bats` for `bin/nix-skills`, plus `skills.bats` for repository-wide rules. Stub `nix` in `tests/stubs/` stands in for the real one, so the suite runs offline in the build sandbox.
 - `nix fmt`: formats every file.

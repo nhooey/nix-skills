@@ -37,7 +37,7 @@
     in
     {
       # The bats suite under tests/, run against the bundled scripts with
-      # stub `nix` and `gh` on PATH, so it needs no network or store.
+      # stub `nix` on PATH, so it needs no network or store.
       checks.bats =
         pkgs.runCommand "nix-skills-bats"
           {
