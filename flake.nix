@@ -77,7 +77,7 @@
 
       # Reusable flake check helper that rejects multi-line inline files in
       # Nix expressions.
-      flake.lib.mkNoInlineNixFilesCheck = import ./lib/mk-no-inline-nix-files-check.nix;
+      flake.lib.mkNoInlineNixFilesCheck = import ./nix/lib/mk-no-inline-nix-files-check.nix;
 
       perSystem =
         { system, ... }:

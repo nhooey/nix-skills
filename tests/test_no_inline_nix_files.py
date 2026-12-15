@@ -1,4 +1,4 @@
-"""Unit tests for lib/no-inline-nix-files.py using standalone Nix fixtures."""
+"""Unit tests for nix/lib/no-inline-nix-files.py using standalone Nix fixtures."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 import unittest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCRIPT_PATH = REPO_ROOT / "lib" / "no-inline-nix-files.py"
+SCRIPT_PATH = REPO_ROOT / "nix" / "lib" / "no-inline-nix-files.py"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "no-inline-nix-files"
 
 

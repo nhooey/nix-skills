@@ -2,7 +2,7 @@
 # The nix-flakes skill's SKILL.md frontmatter, and its scripts, each run in
 # a scratch directory.
 
-load test_helper
+load helpers/test_helper
 
 setup() {
   common_setup
