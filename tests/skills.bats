@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # Repository-wide rules for the skills under skills/.
 
-load test_helper
+load helpers/test_helper
 
 # Print the `name` of a SKILL.md's leading `---` frontmatter, read as
 # YAML by yq-go; nothing when it is missing or null. awk gates on the

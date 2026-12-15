@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
-# The repository's own bin/nix-skills tool: argument parsing, the scaffold it
+# The repository's own scripts/nix-skills tool: argument parsing, the scaffold it
 # writes, and the nix calls it makes, each against a scratch PRJ_ROOT.
 
-load test_helper
+load helpers/test_helper
 
-TOOL="$REPO_ROOT/bin/nix-skills"
+TOOL="$REPO_ROOT/scripts/nix-skills"
 
 setup() {
   common_setup
