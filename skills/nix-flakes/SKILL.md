@@ -79,6 +79,11 @@ Inventory the current repository's flakes first with `git ls-files -co --exclude
   Verify path-typed module options with `builtins.hasContext` in module tests.
 - **Use `recursive = true` on Home Manager directories selected by macOS GUI apps or Chromium.**
   `xdg.dataFile.<dir>.source` and `home.file.<dir>.source` default to a single directory symlink into `/nix/store`, which macOS's `NSOpenPanel` and Chromium dereference to an immutable store path that breaks across switches; setting `recursive = true` creates a real directory of per-file symlinks so the selected path stays stable across upgrades.
+- **Name Nix repositories `nix-*` vs `*-nix` by role.**
+  Lead with `nix-` when the repository is a Nix-native tool, workflow, benchmark, or skill pack about Nix (for example `nix-direnv`, `nix-unit`, `nix-flake-bump-cascade`, `nix-skills`).
+  End with `-nix` (or `-nixpkgs` for package aggregators) when the repository packages, builds, or wraps an external non-Nix tool, language ecosystem, or third-party skill set for Nix (for example `treefmt-nix`, `clj-nix`, `swiftpm-nix`, `agent-skills-nix`).
+- **Do not bury validation on the right-hand side of a short-circuiting `assert`.**
+  Because Nix evaluates `&&` and `||` lazily, an expression like `assert !(a && validate b);` skips validating `b` whenever `a` is `false`; assert input validity unconditionally in its own `assert` before combining predicates.
 
 ## Toolchain pinning
 
