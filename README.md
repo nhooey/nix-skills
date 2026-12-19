@@ -59,7 +59,7 @@ The flake also exposes these apps, each taking the same `--scope` flags:
 | `reap` | Removes managed entries whose store paths were garbage-collected, and orphan GC roots. |
 | `purge` | Removes every skill agent-skills-nix installed in the target directory, whichever flake installed it. Takes `--dry-run` and `--yes`. |
 
-Each skill derivation produces `$out/share/claude-skills/<name>/` containing `SKILL.md` (and `references/`, `scripts/`, `harness/`, or `model-tiers/` when present), so you can also wire skills into a Home Manager module or NixOS configuration without using the installer.
+Each skill derivation produces `$out/share/agent-skills/<name>/` containing `SKILL.md` (and `references/`, `scripts/`, `harness/`, or `model-tiers/` when present), so you can also wire skills into a Home Manager module or NixOS configuration without using the installer.
 
 ## Skills in this repo
 
