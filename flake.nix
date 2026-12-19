@@ -29,15 +29,15 @@
     }@inputs:
     let
       # The skills this repo outputs: every skill under ./skills built into
-      # per-skill packages plus the base install/preview apps.  The `name`
-      # argument names the aggregate "all" bundle by owner + topic rather than
-      # letting it default to the owner-wide `agent-skills-nhooey-all`.  That
-      # owner-all is unresolvable — no single repo holds all of nhooey's skills
-      # — and collides across every nhooey repo under agent-skills-nixpkgs / nur-packages'
-      # last-write-wins `//` merge; the owner+topic name survives, mirroring
-      # git-skills's `agent-skills-nhooey-git-all`.  The aggregate carries the
-      # home-manager `isFlakeSkillsEnv` passthru itself, so `default` is
-      # directly installable.
+      # per-skill packages and an aggregate bundle.  The `name` argument names
+      # the aggregate "all" bundle by owner + topic rather than letting it
+      # default to the owner-wide `agent-skills-nhooey-all`.  That owner-all is
+      # unresolvable — no single repo holds all of nhooey's skills — and
+      # collides across every nhooey repo under agent-skills-nixpkgs /
+      # nur-packages' last-write-wins `//` merge; the owner+topic name survives,
+      # mirroring git-skills's `agent-skills-nhooey-git-all`.  The aggregate
+      # carries the home-manager `isFlakeSkillsEnv` passthru itself, so
+      # `default` is directly installable.
       base = agent-skills-nix.lib.mkAllSkillsFlake {
         inherit nixpkgs;
         source = import ./source.nix;
@@ -69,12 +69,6 @@
         };
       };
 
-      # Expose the declarative reconcile one-liner (system -> shell snippet at
-      # --scope=project) so downstream consumers can install this pack with
-      # the same idiom the aggregate flakes use, instead of reaching into
-      # apps.reconcile.program and appending the scope flag.
-      flake.reconcileScript = base.reconcileScript;
-
       # Reusable flake check helper that rejects multi-line inline files in
       # Nix expressions.
       flake.lib.mkNoInlineNixFilesCheck = import ./nix/lib/mk-no-inline-nix-files-check.nix;
@@ -83,7 +77,6 @@
         { system, ... }:
         {
           packages = base.packages.${system};
-          apps = base.apps.${system};
         };
     };
 }
