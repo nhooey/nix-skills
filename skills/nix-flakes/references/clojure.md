@@ -24,7 +24,8 @@ Packaging Clojure and ClojureScript projects with [`clj-nix`](https://github.com
 - Wire `cljfmt check`, `clj-kondo`, and the project's test runner (`clojure -M:test`, `bb test`, etc.) into `checks.${system}`; in polyglot repos, drive `cljfmt` through `treefmt-nix`.
 - Ship `clj-kondo`, `cljfmt`, `clojure.override { jdk = pinnedJdk; }`, `nodejs`/`npm` (for ClojureScript), `git`, `tree`, and `jq` in the dev shell.
 - Wire warm-REPL devshell commands (`repl`, `repl-nrepl`, `repl-eval`, `repl-test`, `clj-skill`, plus `clojure-lsp` and `clj-kondo`) via a shared `flake-parts` module rather than duplicating per-repo nREPL wrapper scripts.
-  Import `clojure-repl-nix.flakeModules.default` directly for standalone use, or `nix-dev-modules.flakeModules.clojure-repl` / `nix-dev-modules.flakeModules.default` when already using `nix-dev-modules`, and enable it with `clojureRepl = { enable = true; cljSkillPackage = agent-skills-nixpkgs.packages.${system}.clj-skill; };`.
+  Import `clojure-repl-nix.flakeModules.default` directly for standalone use, or `nix-dev-modules.flakeModules.clojure-repl` / `nix-dev-modules.flakeModules.default` when already using `nix-dev-modules`, and enable it with `clojureRepl.enable = true;`.
+  `clj-skill` is bundled by default with no extra `agent-skills-nixpkgs` flake input needed; pass `cljSkillPackage = null;` only to opt out.
 
 ## References
 
