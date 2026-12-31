@@ -13,11 +13,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798648741,
-        "narHash": "sha256-LlnqXKLxD+BDGooX7gn21PCQyShmT7ZJpeLnV4EV8CQ=",
+        "lastModified": 1798699449,
+        "narHash": "sha256-cWqu+4tXUb7MIddJ+/9t19/XUdVSBz3yOfjsGHmxJpQ=",
         "owner": "nhooey",
         "repo": "agent-skills-nix",
-        "rev": "8f268d38a6682f74331204afe0850176754292bd",
+        "rev": "01919fdaf24e6284d7b25e4f19313d75d473096c",
         "type": "github"
       },
       "original": {
