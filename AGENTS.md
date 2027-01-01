@@ -12,3 +12,4 @@ Each skill directory is also a flake of its own.
 - `nix-skills update-skill-locks [NAME...]`: updates the per-skill flakes' locks; `update-flake` covers the top-level lock.
 - `tests/`: one `.bats` file per skill's scripts, `nix-skills-tool.bats` for `scripts/nix-skills`, plus `skills.bats` for repository-wide rules. Stub `nix` in `tests/stubs/` stands in for the real one, so the suite runs offline in the build sandbox.
 - `nix fmt`: formats every file.
+- Offline `no-inline-files` Nix linting: `github:nhooey/nix-dev-modules` `flakeModules.ast-grep-checks` (`nix-no-inline-files.yml`).

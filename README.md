@@ -102,6 +102,10 @@ Write the `description` so an agent can decide whether to invoke the skill from 
 
 `new-skill` also writes the skill's own `flake.nix`, so it installs on its own, and adds its row to the table above. The top-level flake auto-discovers any subdirectory of `skills/` that contains a `SKILL.md`, so the aggregate package picks up new skills without further changes.
 
+## Related checks
+
+For offline `no-inline-files` linting in Nix repositories, use [`nix-dev-modules`](https://github.com/nhooey/nix-dev-modules) `flakeModules.ast-grep-checks` (`nix-no-inline-files.yml`).
+
 ## License
 
 [Apache-2.0](LICENSE)
