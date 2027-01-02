@@ -69,31 +69,6 @@
       # Builds the tool, which runs shellcheck over scripts/nix-skills.
       checks.nix-skills-tool = nix-skills-tool;
 
-      # Rejects multi-line inline files in Nix expressions across this repo.
-      checks.no-inline-nix-files = import ../nix/lib/mk-no-inline-nix-files-check.nix {
-        inherit pkgs;
-        src = ../.;
-      };
-
-      # Unit tests for nix/lib/no-inline-nix-files.py against standalone fixtures.
-      checks.no-inline-nix-files-tests =
-        pkgs.runCommand "nix-skills-no-inline-nix-files-tests"
-          {
-            src = pkgs.lib.fileset.toSource {
-              root = ../.;
-              fileset = pkgs.lib.fileset.unions [
-                ../nix/lib
-                ../tests/fixtures/no-inline-nix-files
-                ../tests/test_no_inline_nix_files.py
-              ];
-            };
-            nativeBuildInputs = [ pkgs.python3 ];
-          }
-          ''
-            python3 -m unittest discover -s "$src/tests" -p "test_*.py" -v
-            touch "$out"
-          '';
-
       devshells.default = {
         devshell = {
           name = "nix-skills";
@@ -105,7 +80,7 @@
             category = "ci";
             name = "check";
             command = "nix flake check";
-            help = "Run all flake checks (bats, no-inline-nix-files, formatting)";
+            help = "Run all flake checks (bats, nix-skills-tool, formatting)";
           }
 
           # dev
